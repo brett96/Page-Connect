@@ -37,6 +37,9 @@ const elEmail = document.getElementById("notifyEmail");
 const elPhone = document.getElementById("notifyPhone");
 /** @type {HTMLInputElement} */
 const elSmsConsent = document.getElementById("smsConsent");
+/** "Text me when" boxes; each one's data-sms-event lists the alert events it covers. */
+/** @type {HTMLInputElement[]} */
+const elSmsEvents = [...document.querySelectorAll("input[data-sms-event]")];
 /** @type {HTMLInputElement} */
 const elModeWatch = document.getElementById("modeWatch");
 /** @type {HTMLInputElement} */
@@ -177,6 +180,11 @@ function setBadge(state, label) {
 }
 
 /** Show the fields for the chosen mode; "add to cart" needs a supported store's URL. */
+/** @param {HTMLInputElement} box */
+function smsEventsOf(box) {
+  return (box.dataset.smsEvent || "").split(",").filter(Boolean);
+}
+
 function syncModeUi() {
   const watch = elModeWatch.checked;
   document.getElementById("timeRow").hidden = watch;
@@ -208,6 +216,7 @@ function setRunningUi(running) {
   elEmail.disabled = running;
   elPhone.disabled = running;
   elSmsConsent.disabled = running;
+  for (const box of elSmsEvents) box.disabled = running;
 
   shouldBeRunning = running;
   syncModeUi();
@@ -244,6 +253,10 @@ async function loadSaved() {
       if (typeof cfg.notify?.email === "string") elEmail.value = cfg.notify.email;
       if (typeof cfg.notify?.phoneInput === "string") elPhone.value = cfg.notify.phoneInput;
       elSmsConsent.checked = cfg.notify?.smsConsent === true;
+      // Saved before texts could be chosen per alert: keep texting every alert.
+      if (Array.isArray(cfg.notify?.smsEvents)) {
+        for (const box of elSmsEvents) box.checked = smsEventsOf(box).every((e) => cfg.notify.smsEvents.includes(e));
+      }
       elModeWatch.checked = cfg.mode === "watch";
       elModeTime.checked = cfg.mode !== "watch";
       elAutoCart.checked = cfg.autoCart === true;
@@ -326,7 +339,13 @@ async function startFlow() {
     setStatus("Tick the box to agree to texts, or clear the phone number.");
     return;
   }
-  const notify = { email, phone: phone ?? "", phoneInput, smsConsent: elSmsConsent.checked };
+  const smsEvents = elSmsEvents.filter((box) => box.checked).flatMap(smsEventsOf);
+  if (phone && smsEvents.length === 0) {
+    setBadge("error", "Error");
+    setStatus("Tick at least one alert to text, or clear the phone number.");
+    return;
+  }
+  const notify = { email, phone: phone ?? "", phoneInput, smsConsent: elSmsConsent.checked, smsEvents };
 
   const config = {
     mode,

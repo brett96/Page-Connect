@@ -81,6 +81,13 @@ Enter an email and/or a US/Canada mobile number (and tick the texting consent bo
 - **arrived** — the product, cart or checkout page loaded (the target URL itself, a recognised product path, or a
   visible "Add to cart" / "Buy now" button). Watching stops after this.
 
+Texts are sent by TextBelt through the site's SMS gateway (the gateway token lives only on the site, never in the
+extension). Under **Text me when** you choose which alerts are texted: the item is in stock or in your cart
+(**instock** / **carted**), the page opens (**connected**), you reach the product page (**arrived**), or the site
+needs you (**verify**). Email still gets every alert. A stock alert's text links to the store's cart or product page;
+if TextBelt refuses the link (links must be whitelisted for the key), the text is sent without it. Reply STOP to a
+text to opt out of all of them.
+
 Waiting rooms (Queue-it and similar) are recognised and don't alert; you'll get **arrived** when the queue lets you
 through. Page Connect only *notices* these pages; you complete any check yourself.
 
