@@ -277,6 +277,23 @@ button:disabled {
   margin: 0;
 }
 
+.sms-events {
+  margin: 0 0 4px;
+  padding: 0 0 0 22px;
+  border: none;
+}
+
+.sms-events legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sms-events .consent {
+  margin-bottom: 4px;
+}
+
 .consent:has(input:disabled) {
   opacity: 0.55;
   cursor: default;

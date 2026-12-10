@@ -78,11 +78,19 @@
       </div>
       <label class="consent" for="smsConsent">
         <input id="smsConsent" type="checkbox" />
-        <span>I agree to receive automated Page Connect texts about this launch at this number. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
+        <span>I agree to receive automated Page Connect texts about this launch or stock watch at this number. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
       </label>
+      <fieldset class="sms-events" id="smsEvents">
+        <legend>Text me when</legend>
+        <label class="consent"><input type="checkbox" data-sms-event="instock,carted" checked />the item is in stock or in my cart</label>
+        <label class="consent"><input type="checkbox" data-sms-event="connected" checked />the page opens (connected)</label>
+        <label class="consent"><input type="checkbox" data-sms-event="arrived" checked />I reach the product, cart or checkout page</label>
+        <label class="consent"><input type="checkbox" data-sms-event="verify" checked />the site needs me to sign in or complete a check</label>
+      </fieldset>
       <p class="hint">
-        Alerts when the page opens, when the site asks you to sign in or complete a human check, when you reach the
-        product page, and when your cart is ready. Sent through bretttomita.com.
+        Email gets every alert: when the page opens, when the site asks you to sign in or complete a human check, when
+        you reach the product page, and when the item is in stock or your cart is ready. Texts go only for the alerts
+        ticked above. Sent through bretttomita.com.
       </p>
 
       <div class="actions">

@@ -30,7 +30,9 @@ export const PAGE_SIGNALS = {
 };
 
 /**
- * @typedef {{ email?: string, phone?: string, smsConsent?: boolean }} NotifyContact
+ * @typedef {{ email?: string, phone?: string, smsConsent?: boolean, smsEvents?: NotifyEvent[] }} NotifyContact
+ *   smsEvents: the alerts to text (email gets every alert). Missing = all, for configs saved before
+ *   texts could be chosen per alert.
  * @typedef {"connected" | "verify" | "arrived" | "instock" | "carted"} NotifyEvent
  */
 
@@ -40,25 +42,39 @@ export function hasContact(notify) {
 }
 
 /**
- * Email/SMS via the Page Connect site. Best-effort: a failed alert never affects the run.
+ * @param {NotifyContact} notify
+ * @param {NotifyEvent} event
+ */
+function textsEvent(notify, event) {
+  return Boolean(notify.phone && notify.smsConsent) && (!Array.isArray(notify.smsEvents) || notify.smsEvents.includes(event));
+}
+
+/**
+ * Email/SMS via the Page Connect site, which texts through its TextBelt gateway (the gateway token
+ * stays on the site). Best-effort: a failed alert never affects the run.
  * @param {NotifyContact} notify
  * @param {NotifyEvent} event
  * @param {string} url
  */
 export async function sendNotify(notify, event, url) {
+  const phone = textsEvent(notify, event) ? notify.phone : undefined;
+  if (!notify.email && !phone) return; // this alert isn't one the user asked to be texted
   try {
     const res = await fetch(NOTIFY_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         email: notify.email || undefined,
-        phone: notify.smsConsent ? notify.phone || undefined : undefined,
-        smsConsent: notify.smsConsent === true,
+        phone,
+        smsConsent: Boolean(phone),
         event,
         url,
       }),
     });
-    if (!res.ok) console.warn(`Notify ${event} failed: HTTP ${res.status}`, await res.text().catch(() => ""));
+    const body = await res.json().catch(() => null);
+    if (!res.ok) console.warn(`Notify ${event} failed: HTTP ${res.status}`, body);
+    // e.g. "opted-out" (the number replied STOP) or a daily limit on the site's SMS gateway.
+    else if (body?.smsError) console.warn(`Notify ${event}: text not sent (${body.smsError})`);
   } catch (e) {
     console.warn(`Notify ${event} failed:`, e);
   }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Page Connect",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Opens a URL at a precise time, and watches retail product pages to add an item to your cart when it's available.",
   "permissions": [
     "storage",
